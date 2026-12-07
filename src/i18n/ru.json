@@ -178,5 +178,24 @@
   "settings.hrZonesTitle": "Зоны частоты сердечных сокращений",
   "settings.hrZonesDescription": "Перетащите маркеры для настройки границ зон",
   "settings.hrZonesReset": "Сбросить по умолчанию",
-  "settings.hrZonesSave": "Сохранить"
+  "settings.hrZonesSave": "Сохранить",
+
+  "garmin.title": "Garmin Connect",
+  "garmin.apiKey": "Персональный ключ API",
+  "garmin.getKey": "Получить персональный ключ API Garmin",
+  "garmin.keySaved": "Ключ API сохранён",
+  "garmin.removeKey": "Удалить ключ",
+  "garmin.sync": "Синхронизировать файлы FIT",
+  "garmin.viewProgress": "Показать ход загрузки",
+  "garmin.viewResult": "Показать последнюю загрузку",
+  "garmin.listing": "Поиск активностей в Garmin Connect…",
+  "garmin.rateLimited": "Ожидание сброса лимита запросов Garmin…",
+  "garmin.downloadProgress": "Загрузка файлов FIT ({processed}/{total})",
+  "garmin.oneDownloaded": "Загружен 1 файл FIT.",
+  "garmin.filesDownloaded": "Загруженные файлы FIT ({count}).",
+  "garmin.noNewFiles": "Нет новых файлов FIT для загрузки.",
+  "garmin.withoutFit": "Активности без исходного файла FIT ({count})",
+  "garmin.importDownloaded": "Для импорта файлов выберите «Синхронизация» на боковой панели.",
+  "garmin.requestFailed": "Не удалось подключиться к синхронизации Garmin.",
+  "garmin.close": "Закрыть"
 }

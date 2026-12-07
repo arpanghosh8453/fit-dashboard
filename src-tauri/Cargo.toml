@@ -12,13 +12,17 @@ duckdb = { version = "1.2", features = ["bundled"] }
 dirs = "5"
 fitparser = "0.8"
 hex = "0.4"
+httpdate = "1"
 rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 reverse_geocoder = "4.1.1"
+ring = "0.17"
 roxmltree = "0.20"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "fs"] }
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "fs", "time"] }
 tower-http = { version = "0.6", features = ["cors", "trace"] }
 tracing = "0.1"
 tracing-appender = "0.2"
@@ -26,6 +30,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tauri = { version = "2", optional = true , features = ["image-png"] }
 tauri-plugin-dialog = { version = "2", optional = true }
 tauri-plugin-shell = { version = "2.3.5", optional = true }
+zip = { version = "6", default-features = false, features = ["deflate"] }
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

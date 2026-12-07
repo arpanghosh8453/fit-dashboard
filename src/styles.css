@@ -2202,6 +2202,37 @@ button:focus-visible {
   font-size: 0.86rem;
 }
 
+.garmin-key-form {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.garmin-key-row,
+.garmin-actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.garmin-key-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.garmin-actions {
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.garmin-key-row .btn-primary:disabled,
+.garmin-actions .btn-primary:disabled {
+  background: var(--panel-solid);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+  box-shadow: none;
+}
+
 .storage-meta {
   display: flex;
   flex-direction: column;
@@ -3059,6 +3090,49 @@ button:focus-visible {
 .bulk-progress-stats span:last-child {
   font-weight: 600;
   color: var(--text);
+}
+
+.garmin-sync-dialog:not([open]) {
+  display: none;
+}
+
+.garmin-sync-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  color: var(--text);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.garmin-sync-dialog::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(4px);
+}
+
+.garmin-sync-dialog h3,
+.garmin-sync-dialog p {
+  margin: 0;
+}
+
+.garmin-sync-dialog button {
+  align-self: flex-end;
+}
+
+.garmin-progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.garmin-result {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.garmin-error {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+  margin: 0;
 }
 
 /* ── Animations ────────────────────────────────────────────────────── */

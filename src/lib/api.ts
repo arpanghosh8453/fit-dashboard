@@ -25,6 +25,29 @@ type BlacklistCountSummary = {
   count: number;
 };
 
+export type GarminSyncProgress = {
+  phase: "listing" | "downloading" | "finished";
+  processed: number;
+  total: number;
+  downloaded: number;
+  without_fit: number;
+  rate_limited: boolean;
+  errors: string[];
+};
+
+export type GarminStatus = {
+  has_api_key: boolean;
+  progress: GarminSyncProgress | null;
+};
+
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  if (axios.isAxiosError(error) && typeof error.response?.data?.error === "string") {
+    return error.response.data.error;
+  }
+  if (error instanceof Error) return error.message;
+  return typeof error === "string" ? error : fallback;
+}
+
 const configuredBase = (import.meta.env.VITE_API_BASE ?? "http://localhost:8080").replace(/\/$/, "");
 const apiBase = configuredBase.endsWith("/api") ? configuredBase : `${configuredBase}/api`;
 
@@ -171,6 +194,29 @@ export const api = {
       return invoke<StorageInfo>("get_storage_info");
     }
     const res = await webClient.get("/storage-info");
+    return res.data;
+  },
+
+  async getGarminStatus(): Promise<GarminStatus> {
+    if (isTauriRuntime()) {
+      return invoke<GarminStatus>("garmin_status");
+    }
+    const res = await webClient.get<GarminStatus>("/garmin/status");
+    return res.data;
+  },
+
+  async setGarminKey(apiKey: string | null): Promise<void> {
+    if (isTauriRuntime()) {
+      return invoke("set_garmin_key", { apiKey });
+    }
+    await webClient.put("/garmin/api-key", { api_key: apiKey });
+  },
+
+  async startGarminSync(): Promise<GarminSyncProgress> {
+    if (isTauriRuntime()) {
+      return invoke<GarminSyncProgress>("start_garmin_sync");
+    }
+    const res = await webClient.post<GarminSyncProgress>("/garmin/sync");
     return res.data;
   },
 

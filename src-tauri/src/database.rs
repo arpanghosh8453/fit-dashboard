@@ -439,6 +439,13 @@ impl Database {
         Ok(activity_id)
     }
 
+    pub fn activity_file_names(&self) -> Result<Vec<String>> {
+        let conn = self.conn.lock().expect("db mutex poisoned");
+        let mut stmt = conn.prepare("SELECT file_name FROM activities")?;
+        let names = stmt.query_map([], |row| row.get(0))?;
+        Ok(names.collect::<duckdb::Result<_>>()?)
+    }
+
     pub fn list_activities(&self) -> Result<Vec<Activity>> {
         let conn = self.conn.lock().expect("db mutex poisoned");
         let mut stmt = conn.prepare(

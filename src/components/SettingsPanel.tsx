@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { openExternalLink } from "../lib/links";
 import { useTranslation, LANGUAGES } from "../lib/i18n";
 import { DEFAULT_HR_ZONE_BOUNDS, HR_ZONE_COLORS } from "../lib/hrZones";
+import { useGarminSettings } from "./GarminSettings";
 
 type StorageInfo = {
   data_dir: string;
@@ -227,6 +228,7 @@ export function SettingsPanel({ appVersion, versionBadgeStatus }: Props) {
   const [blacklistMsg, setBlacklistMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [blacklistCount, setBlacklistCount] = useState<number | null>(null);
   const [showHrZoneDialog, setShowHrZoneDialog] = useState(false);
+  const garmin = useGarminSettings(showSettings);
 
   useEffect(() => {
     let cancelled = false;
@@ -248,10 +250,6 @@ export function SettingsPanel({ appVersion, versionBadgeStatus }: Props) {
       cancelled = true;
     };
   }, [showSettings]);
-
-  if (!showSettings) {
-    return null;
-  }
 
   async function handleVerifyCode() {
     if (!codeInput.trim()) return;
@@ -286,7 +284,7 @@ export function SettingsPanel({ appVersion, versionBadgeStatus }: Props) {
     }
   }
 
-  return (
+  const drawer = showSettings && (
     <div className="settings-overlay">
       <div className="settings-backdrop" onClick={toggleSettings} />
       <div className="settings-drawer">
@@ -339,6 +337,8 @@ export function SettingsPanel({ appVersion, versionBadgeStatus }: Props) {
             </button>
           </div>
         </div>
+
+        {garmin.settings}
 
         <div className="links-box">
           <strong>{t("settings.linksAndContact")}</strong>
@@ -473,5 +473,11 @@ export function SettingsPanel({ appVersion, versionBadgeStatus }: Props) {
         )}
       </div>
     </div>
+  );
+  return (
+    <>
+      {drawer}
+      {garmin.popup}
+    </>
   );
 }

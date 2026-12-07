@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::database::Database;
+use crate::{database::Database, garmin::GarminSync};
 use serde::Serialize;
 
 #[derive(Clone, Serialize)]
@@ -14,6 +14,7 @@ pub struct StorageInfo {
 pub struct AppState {
     pub db: Arc<Database>,
     pub storage: Arc<StorageInfo>,
+    pub garmin: Arc<GarminSync>,
 }
 
 impl AppState {
@@ -21,6 +22,7 @@ impl AppState {
         Self {
             db: Arc::new(db),
             storage: Arc::new(storage),
+            garmin: Arc::new(GarminSync::default()),
         }
     }
 }

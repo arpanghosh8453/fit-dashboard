@@ -6,6 +6,7 @@ use tauri::{Emitter, Manager, State};
 use crate::{
     auth::{create_session, hash_password, verify_password},
     fit_parser::{is_non_activity_fit_error, parse_activity_bytes},
+    garmin::{GarminStatus, GarminSync, SyncProgress as GarminSyncProgress},
     models::{Activity, OverviewStats, RecordPoint, TokenResponse},
     state::{AppState, StorageInfo},
 };
@@ -88,6 +89,9 @@ pub fn run(state: AppState) -> anyhow::Result<()> {
             sync_fit_files,
             list_sync_files,
             process_sync_file,
+            garmin_status,
+            set_garmin_key,
+            start_garmin_sync,
             get_storage_info,
             clear_blacklisted_hashes,
             get_blacklisted_hash_count,
@@ -714,6 +718,23 @@ fn process_sync_file(state: State<'_, AppState>, path: String) -> Result<serde_j
     tracing::info!(file = %file_name, "sync file imported");
 
     Ok(serde_json::json!({ "status": "imported", "file": file_name }))
+}
+
+#[tauri::command]
+fn garmin_status(state: State<'_, AppState>) -> Result<GarminStatus, String> {
+    state.garmin.status(Path::new(&state.storage.data_dir)).map_err(|err| format!("{err:#}"))
+}
+
+#[tauri::command]
+fn set_garmin_key(state: State<'_, AppState>, api_key: Option<String>) -> Result<(), String> {
+    state.garmin
+        .set_key(Path::new(&state.storage.data_dir), api_key.as_deref())
+        .map_err(|err| format!("{err:#}"))
+}
+
+#[tauri::command]
+async fn start_garmin_sync(state: State<'_, AppState>) -> Result<GarminSyncProgress, String> {
+    GarminSync::start(state.inner().clone()).map_err(|err| format!("{err:#}"))
 }
 
 #[tauri::command]

@@ -4,7 +4,7 @@ use axum::{
     extract::{DefaultBodyLimit, Multipart, Path, Query, State},
     http::{HeaderMap, StatusCode},
     response::IntoResponse,
-    routing::{get, patch, post},
+    routing::{get, patch, post, put},
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
@@ -14,6 +14,7 @@ use tower_http::trace::{DefaultMakeSpan, DefaultOnRequest, TraceLayer};
 use crate::{
     auth::{create_session, hash_password, verify_password},
     fit_parser::{is_non_activity_fit_error, parse_activity_bytes},
+    garmin::{GarminStatus, GarminSync, SyncProgress as GarminSyncProgress},
     models::{Credentials, RenameActivityPayload, TokenResponse, UnlockPayload},
     state::AppState,
 };
@@ -46,6 +47,9 @@ pub fn app(state: AppState) -> Router {
         .route("/api/sync-fit-files", post(sync_fit_files))
         .route("/api/sync-fit-files/list", get(list_sync_files))
         .route("/api/sync-fit-files/process", post(process_sync_file))
+        .route("/api/garmin/status", get(garmin_status))
+        .route("/api/garmin/api-key", put(set_garmin_key))
+        .route("/api/garmin/sync", post(start_garmin_sync))
         .route("/api/storage-info", get(get_storage_info))
         .route("/api/blacklist/count", get(get_blacklisted_hash_count))
         .route("/api/blacklist/clear", post(clear_blacklisted_hashes))
@@ -698,6 +702,61 @@ async fn process_sync_file(
     tracing::info!(file = %file_name, "sync file imported");
 
     Ok(Json(serde_json::json!({ "status": "imported", "file": file_name })))
+}
+
+type GarminApiError = (StatusCode, Json<serde_json::Value>);
+
+fn garmin_session(state: &AppState, headers: &HeaderMap) -> Result<(), GarminApiError> {
+    ensure_session(state, headers).map_err(|status| {
+        let message = if status == StatusCode::UNAUTHORIZED {
+            "Sign in to FIT Dashboard again to use Garmin sync"
+        } else {
+            "Could not verify the FIT Dashboard session"
+        };
+        (status, Json(serde_json::json!({ "error": message })))
+    })
+}
+
+fn garmin_error(error: anyhow::Error) -> GarminApiError {
+    (
+        StatusCode::INTERNAL_SERVER_ERROR,
+        Json(serde_json::json!({ "error": format!("{error:#}") })),
+    )
+}
+
+async fn garmin_status(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Json<GarminStatus>, GarminApiError> {
+    garmin_session(&state, &headers)?;
+    let status = state.garmin.status(FsPath::new(&state.storage.data_dir)).map_err(garmin_error)?;
+    Ok(Json(status))
+}
+
+#[derive(Deserialize)]
+struct GarminKeyPayload {
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    api_key: Option<String>,
+}
+
+async fn set_garmin_key(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(payload): Json<GarminKeyPayload>,
+) -> Result<StatusCode, GarminApiError> {
+    garmin_session(&state, &headers)?;
+    state.garmin
+        .set_key(FsPath::new(&state.storage.data_dir), payload.api_key.as_deref())
+        .map_err(garmin_error)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn start_garmin_sync(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Json<GarminSyncProgress>, GarminApiError> {
+    garmin_session(&state, &headers)?;
+    Ok(Json(GarminSync::start((*state).clone()).map_err(garmin_error)?))
 }
 
 async fn get_storage_info(

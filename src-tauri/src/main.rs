@@ -3,6 +3,8 @@
 mod auth;
 mod database;
 mod fit_parser;
+mod garmin;
+mod garmin_key;
 mod models;
 #[cfg(all(feature = "web", not(feature = "tauri-app")))]
 mod server;

@@ -177,9 +177,14 @@ The desktop app runs the Rust backend natively with Tauri IPC — no web server 
 
 ## Getting FIT Files from Garmin
 
-If your activities are in Garmin Connect, you can export FIT files in two ways.
+### Option A: Sync with the Garmin Personal API (Recommended)
 
-### Option A: Bulk export all data (recommended)
+1. Create a key in [Garmin Connect’s Personal API Key settings](https://connect.garmin.com/app/settings/personalApiToken).
+2. In FIT Dashboard, open **Settings → Garmin Connect**, paste the key, and click **Save**. FIT Dashboard stores the encrypted key in its local app data directory, which is on the server for web installations.
+3. Click **Sync FIT files** to download new Garmin activities into the FIT files folder.
+4. When the download finishes, click **Sync** in the sidebar to import the files.
+
+### Option B: Bulk export all data
 
 Use Garmin's data export portal:
 
@@ -200,7 +205,7 @@ When to use this option:
 - You want a full history export.
 - You are migrating from Garmin Connect to local storage.
 
-### Option B: Export one activity at a time
+### Option C: Export one activity at a time
 
 Use the activity page in Garmin Connect:
 
@@ -226,7 +231,7 @@ Tips:
 - You can import `.fit`, `.tcx`, and `.gpx` files in FIT Dashboard.
 - If duplicate files are imported, FIT Dashboard will skip them automatically. But if you have the save activity file in different format, it may still cause duplicate. We de-duplicate them based on file hash and exact start and end timestamp match of an activity. 
 
-### Option C: Use Garmin-CLI tool
+### Option D: Use Garmin-CLI tool
 
 If you prefer the command line, [Garmin-CLI](https://github.com/vicentereig/garmin-cli) can list your activities and download the original Garmin export for a specific activity. This can be easily automated to batch download multiple activities.
 
