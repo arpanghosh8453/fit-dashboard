@@ -14,11 +14,12 @@ import tr from "../i18n/tr.json";
 import zh from "../i18n/zh.json";
 import ja from "../i18n/ja.json";
 import ko from "../i18n/ko.json";
+import ar from "../i18n/ar.json";
 
 type TranslationMap = Record<string, string>;
 
 const locales: Record<string, TranslationMap> = {
-  en, de, ru, es, fr, hu, it, nl, pl, pt, tr, zh, ja, ko,
+  en, de, ru, es, fr, hu, it, nl, pl, pt, tr, zh, ja, ko, ar,
 };
 
 export const LANGUAGES: { code: string; label: string }[] = [
@@ -36,6 +37,7 @@ export const LANGUAGES: { code: string; label: string }[] = [
   { code: "zh", label: "中文" },
   { code: "ja", label: "日本語" },
   { code: "ko", label: "한국어" },
+  { code: "ar", label: "العربية" },
 ];
 
 /**
