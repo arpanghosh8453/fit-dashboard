@@ -80,7 +80,7 @@
 - **Import Queue**: Batch import multiple FIT files with sequential processing for stability. Duplicate detection prevents re-importing the same file.
 - **Password Protection**: Argon2-hashed credentials with session-based authentication. First-use onboarding flow for initial setup.
 - **Cross-Platform**: Desktop builds for Windows, macOS, and Linux. 
-- **Multi-language Support**: Deutsch, English, Español, Français, Magyar, Italiano, Nederlands, Polski, Português, Turkce, 中文, 日本語, 한국어
+- **Multi-language Support**: Deutsch, English, Español, Français, Magyar, Italiano, Nederlands, Polski, Português, Turkce, 中文, 日本語, 한국어, العربية
 
 ## Getting Started
 
